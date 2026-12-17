@@ -1,0 +1,22 @@
+{% comment %}
+  App Embed: Smart Cart AI Explainer Banner
+  Displays a plain-language explanation of applied cart rules inside the Cart Drawer or Cart page.
+{% endcomment %}
+
+<div
+  id="smart-cart-ai-root"
+  data-proxy-url="/apps/smart-rules/explain"
+  data-currency="{{ cart.currency.iso_code }}"
+  hidden
+></div>
+
+{{ 'cart-ai-banner.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'cart-ai-banner.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Smart Cart AI Explainer",
+  "target": "body",
+  "settings": []
+}
+{% endschema %}

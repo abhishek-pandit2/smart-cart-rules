@@ -1,0 +1,22 @@
+.smart-cart-ai-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.smart-cart-ai-banner__icon {
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+.smart-cart-ai-banner__text {
+  margin: 0;
+}

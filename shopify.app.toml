@@ -1,0 +1,146 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "1037ccca02e0bcac6cc75c31b3f5d5ef"
+application_url = "https://example.com"
+embedded = true
+name = "smart-cart-rules"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "write_products,write_metaobjects,write_metaobject_definitions,write_discounts,write_app_proxy"
+
+[shop.metafields.app.active_rules]
+type = "json"
+name = "Active Cart Rules"
+description = "Serialized active Cart Rule metaobjects evaluated by the Smart Cart Rules Function"
+
+  [shop.metafields.app.active_rules.access]
+  admin = "merchant_read_write"
+
+[metaobjects.app.cart_rule]
+name = "Cart Rule"
+description = "Smart cart discount and exclusion rules configured by the merchant"
+
+  [metaobjects.app.cart_rule.access]
+  admin = "merchant_read_write"
+
+[metaobjects.app.cart_rule.fields.title]
+name = "Rule Title"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.cart_rule.fields.rule_type]
+name = "Rule Type (bogo | tiered_gift | bundle_discount | exclusion)"
+type = "single_line_text_field"
+required = true
+
+[metaobjects.app.cart_rule.fields.active]
+name = "Active"
+type = "boolean"
+required = true
+
+[metaobjects.app.cart_rule.fields.priority]
+name = "Priority (1 = highest)"
+type = "number_integer"
+required = true
+
+[metaobjects.app.cart_rule.fields.stacking_mode]
+name = "Stacking Mode (exclusive | stackable)"
+type = "single_line_text_field"
+
+[metaobjects.app.cart_rule.fields.start_date]
+name = "Start Date"
+type = "date"
+
+[metaobjects.app.cart_rule.fields.end_date]
+name = "End Date"
+type = "date"
+
+[metaobjects.app.cart_rule.fields.condition_tags]
+name = "Condition Product Tags"
+type = "list.single_line_text_field"
+
+[metaobjects.app.cart_rule.fields.condition_collection_ids]
+name = "Condition Collection IDs"
+type = "list.single_line_text_field"
+
+[metaobjects.app.cart_rule.fields.min_quantity]
+name = "Minimum Quantity"
+type = "number_integer"
+
+[metaobjects.app.cart_rule.fields.min_cart_value]
+name = "Minimum Cart Value"
+type = "number_decimal"
+
+[metaobjects.app.cart_rule.fields.excluded_tags]
+name = "Excluded Product Tags"
+type = "list.single_line_text_field"
+
+[metaobjects.app.cart_rule.fields.exclude_gift_cards]
+name = "Exclude Gift Cards"
+type = "boolean"
+
+[metaobjects.app.cart_rule.fields.exclude_sale_items]
+name = "Exclude Sale Items"
+type = "boolean"
+
+[metaobjects.app.cart_rule.fields.reward_type]
+name = "Reward Type (percentage | fixed | free_item)"
+type = "single_line_text_field"
+
+[metaobjects.app.cart_rule.fields.reward_value]
+name = "Reward Value"
+type = "number_decimal"
+
+[metaobjects.app.cart_rule.fields.free_item_variant_id]
+name = "Free Item Variant"
+type = "variant_reference"
+
+[webhooks]
+api_version = "2027-01"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+[events]
+api_version = "2026-10"
+
+  [[events.subscription]]
+  handle = "product-price-change"
+  topic = "Product"
+  actions = [ "update" ]
+  triggers = [ "product.variants.price", "product.variants.compareAtPrice" ]
+  uri = "/webhooks/products/update"
+  query = """
+  query product_variant_price_change($productId: ID!, $variantsId: ID!) {
+    product(id: $productId) {
+      id
+      title
+      status
+    }
+    productVariant(id: $variantsId) {
+      id
+      title
+      price
+      compareAtPrice
+    }
+  }
+  """
+  query_filter = "product.status:'ACTIVE'"
+
+[auth]
+redirect_urls = [ "https://example.com/api/auth" ]
+
+[app_proxy]
+url = "https://example.com/proxy"
+subpath = "smart-rules"
+prefix = "apps"
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true
